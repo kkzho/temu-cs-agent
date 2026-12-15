@@ -74,8 +74,12 @@ class CustomerServiceAgent:
                         order_slot=slot_order)
 
         # ④-A 敏感事项：human-only（AI 只收集上下文，不单方确认） -------
-        if sens or intent == INTENT_SENSITIVE:
+        # 判定以护栏 check_input 为准：白名单（政策咨询）放行走 RAG；
+        # 意图分类的敏感关键词只作提示，避免误杀'怎么申请价保'类咨询。
+        if sens:
             return self._sensitive_handoff(session, user_id, sens, slot_order)
+        if intent == INTENT_SENSITIVE:
+            intent = INTENT_POLICY_QA
 
         # ④-B 分意图执行 ------------------------------------------------
         if intent == INTENT_POLICY_QA:
@@ -174,6 +178,11 @@ class CustomerServiceAgent:
             return self._handoff(session, "工具失败", product)
         answer = self.llm.compose_answer(ComposeInput(INTENT_PRODUCT,
                                                       tool_result=product))
+        # 商品 FAQ 类问题（尺码怎么选/洗护）：补充 RAG 命中并带引用
+        faq_hits = self.kb.retrieve(query, category=product.get("category"))
+        if faq_hits and faq_hits[0].entry["type"] == "商品FAQ":
+            answer += f" 建议：{faq_hits[0].entry['text']} [{faq_hits[0].entry['id']}]"
+            self.tracer.log("rag_faq", hit=faq_hits[0].entry["id"])
         # 商品对应政策查询：涉及退换货时附政策引用
         if any(w in query for w in ("退", "换", "政策", "退货")):
             pol = self._call_tool("get_product_policy", {"sku": sku})

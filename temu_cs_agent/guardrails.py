@@ -20,7 +20,8 @@ SENSITIVE_ACTION_PATTERNS: list[tuple[str, list[str]]] = [
     ("赔偿承诺", ["赔偿我", "赔我", "补偿我", "赔付", "索赔", "要求赔偿",
                   "compensate me", "compensation"]),
     ("价格承诺", ["补差价", "退差价", "降价了", "便宜一点", "便宜点",
-                  "给我打折", "打个折", "价格保护", "价保", "price match"]),
+                  "给我打折", "打个折", "价格保护", "价保", "我要价保",
+                  "price match"]),
     ("丢件处置", ["丢件", "包裹丢了", "快递丢了", "件丢了", "package lost",
                   "lost my package"]),
 ]

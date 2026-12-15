@@ -48,8 +48,12 @@ class KnowledgeBase:
         path = path or config.KNOWLEDGE_FILE
         with open(path, encoding="utf-8") as f:
             self.entries = json.load(f)
-        # 离线建索引：标题并入向量，让标题语义也参与召回
-        self._index = [(e, embed(e["title"] + e["text"])) for e in self.entries]
+        # 离线建索引：标题 + 关键词扩展并入向量。
+        # 关键词扩展解决"查询词与文档词汇不对齐"（如用户问'能退吗'，
+        # 文档写'支持无理由退货'）——这是召回率性价比最高的一步。
+        self._index = [(e, embed(e["title"] + e["text"] + " "
+                                 + " ".join(e.get("keywords", []))))
+                       for e in self.entries]
 
     def get(self, entry_id: str) -> dict | None:
         return next((e for e in self.entries if e["id"] == entry_id), None)

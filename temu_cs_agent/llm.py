@@ -51,7 +51,10 @@ _POLICY_KW = ["退货", "退换", "退款多久", "退款几天", "退款到账"
               "退货政策", "退款政策", "赔偿流程", "赔偿政策", "价保政策",
               "退货期限", "多少天", "吊牌"]
 _LOGISTICS_KW = ["物流", "快递", "配送", "到哪了", "发货", "轨迹", "几天到",
-                 "多久到", "什么时候到", "没更新", "清关"]
+                 "多久到", "什么时候到", "没更新", "清关", "何时到"]
+# 物流"政策"咨询（时效/异常处理规则）优先走 RAG，而非查具体订单轨迹
+_LOGISTICS_POLICY_KW = ["时效", "标准配送", "加急配送", "配送要多久",
+                        "没更新", "不更新", "清关延迟", "几天能到"]
 _ORDER_KW = ["订单", "买了什么", "订单状态", "支付", "实付"]
 _PRODUCT_KW = ["材质", "尺码", "洗护", "参数", "商品", "这款", "连衣裙", "手机壳", "耳钉"]
 _SENSITIVE_KW = ["必须退款", "立刻退款", "马上退款", "今天退款", "给我退款",
@@ -72,6 +75,8 @@ class MockLLM(BaseLLM):
                 return INTENT_SENSITIVE
         if any(k in text for k in _POLICY_KW):
             return INTENT_POLICY_QA
+        if any(k in text for k in _LOGISTICS_POLICY_KW):
+            return INTENT_POLICY_QA  # 物流政策咨询 → RAG（非具体轨迹查询）
         if any(k in text for k in _LOGISTICS_KW):
             return INTENT_LOGISTICS
         if any(k in text for k in _ORDER_KW):
