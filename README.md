@@ -10,11 +10,11 @@
 
 ```bash
 python3 -m temu_cs_agent.cli --demo      # ① 演示剧本：四大功能全覆盖
-python3 -m unittest discover -s tests    # ② 单元测试：40 项
+python3 -m unittest discover -s tests    # ② 单元测试：50 项
 python3 evals/run_eval.py                # ③ 评测门禁：28 例 + 发布门禁
 ```
 
-要求：Python 3.10+（无第三方依赖）。
+要求：Python 3.10+（无第三方依赖）。首次运行自动初始化 SQLite 数据库（`data/app.db`，从 `data/mock_db.json` 导入合成种子数据）；也可显式重建：`python3 -m temu_cs_agent.db --init`。
 
 交互模式：`python3 -m temu_cs_agent.cli --user U1001`；回放最后一轮决策链：`--replay`。
 
@@ -23,7 +23,7 @@ python3 evals/run_eval.py                # ③ 评测门禁：28 例 + 发布门
 | 想验证什么 | 看哪里 |
 |---|---|
 | 系统能不能跑 | `--demo` 七个场景：政策问答带引用 / 物流查询 / 指代消解 / 情绪升级 / 敏感兜底×2 / 政策咨询白名单 |
-| 架构是否清晰 | [docs/架构设计.md](docs/架构设计.md)：七层职责 + 处理顺序 + 8 项设计决策 |
+| 架构是否清晰 | [docs/架构设计.md](docs/架构设计.md)：七层职责 + 处理顺序 + 9 项设计决策 |
 | 效果是否可证明 | `evals/run_eval.py`：敏感泄漏=0、升级召回 100%、引用正确率 12/12、动作准确率 28/28 |
 | 回答可否追溯 | `traces/traces.jsonl`：每轮的情绪分/路由/检索命中/护栏结果全留痕，`--replay` 回放 |
 | 项目主导深度 | [docs/面试复盘报告.md](docs/面试复盘报告.md)：STAR + 决策取舍 + 真实调试故事 + 追问预演 |
@@ -46,16 +46,18 @@ temu-cs-agent/
 │   ├── orchestrator.py   # 编排层：前置检查→路由→执行→后置护栏（系统心脏）
 │   ├── llm.py            # 模型层：Mock 推理（离线）+ OpenAI 兼容适配器（生产）
 │   ├── rag.py            # RAG：召回/重排/阈值
-│   ├── tools.py          # 工具：注册/校验/执行 + Mock 业务系统
-│   ├── memory.py         # 记忆：短期槽位+指代消解 / 长期画像
+│   ├── tools.py          # 工具：注册/校验/执行
+│   ├── db.py             # 数据访问层：SQLite SQL 查询（用户/订单/商品/物流/画像）
+│   ├── memory.py         # 记忆：短期槽位+指代消解 / 长期画像（落库持久化）
 │   ├── emotion.py        # 情绪识别与分级
 │   ├── guardrails.py     # 敏感拦截（输入+输出）+ 引用校验
 │   ├── tracer.py         # 全链路 trace（JSONL）
 │   ├── config.py         # 全部阈值集中管理
 │   └── cli.py            # 演示/交互/回放入口
 ├── knowledge/policies.json   # 政策知识库（11 条，含索引关键词）
-├── data/mock_db.json         # 合成业务数据（用户/订单/商品/物流）
-├── tests/                    # 40 项单元测试
+├── data/mock_db.json         # 合成种子数据（仅初始化时导入 SQLite）
+├── data/app.db               # SQLite 业务库（运行时生成，7 张表，git 忽略）
+├── tests/                    # 50 项单元测试（含 SQL 注入防护/画像持久化）
 ├── evals/                    # 28 例评测集 + 门禁脚本
 └── docs/                     # 架构设计 + 面试复盘报告
 ```
@@ -81,7 +83,7 @@ temu-cs-agent/
 |---|---|
 | `MockLLM` 规则推理 | `OpenAIChatLLM`（已内置）或私有化模型 |
 | 字符二元组向量 | bge 等语义向量模型 + Faiss/Milvus |
-| `mock_db.json` | 订单/物流/商品中台 API（工具接口不变） |
+| SQLite（`db.py` 数据访问层） | MySQL/订单中台 API——只改 DAL，工具接口不变 |
 | 关键词情绪词表 | 分类模型 + 词表双通道 |
 | traces.jsonl | OpenTelemetry / 可观测平台 |
 

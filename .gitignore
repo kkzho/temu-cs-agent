@@ -3,8 +3,9 @@ __pycache__/
 *.pyc
 .venv/
 
-# 运行产物（trace 日志由运行时生成，不入库）
+# 运行产物（trace 日志/SQLite 库由运行时生成，不入库）
 traces/*.jsonl
+data/app.db
 
 # IDE / OS
 .idea/

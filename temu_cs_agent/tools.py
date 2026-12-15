@@ -9,12 +9,7 @@
 """
 from __future__ import annotations
 
-import json
-
-from . import config
-
-with open(config.MOCK_DB_FILE, encoding="utf-8") as _f:
-    DB = json.load(_f)
+from . import config, db
 
 
 class ToolError(Exception):
@@ -78,56 +73,55 @@ def execute(name: str, args: dict) -> dict:
 
 
 # ----------------------------------------------------------------------
-# Mock 后端实现（真实项目：对接订单/物流/商品中台 API）
+# 后端实现：业务数据全部经 db 层 SQL 查询（生产：MySQL/业务中台 API）
 # ----------------------------------------------------------------------
 def _get_user(user_id: str) -> dict:
-    u = DB["users"].get(user_id)
+    u = db.fetch_user(user_id)
     if not u:
         raise ToolError(f"用户 {user_id} 不存在")
-    return {"user_id": user_id, **u}
+    return u
 
 
 def _get_order(order_id: str) -> dict:
-    o = DB["orders"].get(order_id)
+    o = db.fetch_order(order_id)
     if not o:
         raise ToolError(f"订单 {order_id} 不存在")
-    return {"order_id": order_id, **o}
+    return o
 
 
 def _list_user_orders(user_id: str) -> dict:
-    orders = [{"order_id": oid, **{k: v for k, v in o.items()}}
-              for oid, o in DB["orders"].items() if o["user_id"] == user_id]
+    orders = db.fetch_orders_by_user(user_id)
     if not orders:
         raise ToolError(f"用户 {user_id} 名下无订单")
     return {"user_id": user_id, "orders": orders}
 
 
 def _get_logistics(order_id: str) -> dict:
-    lg = DB["logistics"].get(order_id)
+    lg = db.fetch_logistics(order_id)
     if not lg:
         raise ToolError(f"订单 {order_id} 无物流信息")
-    return {"order_id": order_id, **lg}
+    return lg
 
 
 def _get_product(sku: str) -> dict:
-    p = DB["products"].get(sku)
+    p = db.fetch_product(sku)
     if not p:
         raise ToolError(f"SKU {sku} 不存在")
-    return {"sku": sku, **p}
+    return p
 
 
 def _get_product_policy(sku: str) -> dict:
-    p = DB["products"].get(sku)
+    p = db.fetch_product(sku)
     if not p:
         raise ToolError(f"SKU {sku} 不存在")
-    policy_ids = DB["category_policy_map"].get(p["category"], [])
+    policy_ids = db.fetch_policy_ids_by_category(p["category"])
     return {
         "sku": sku,
         "title": p["title"],
         "category": p["category"],
-        "clearance": p.get("clearance", False),
+        "clearance": p["clearance"],
         "policy_ids": policy_ids,
-        "note": "清仓商品不支持无理由退货" if p.get("clearance") else "",
+        "note": "清仓商品不支持无理由退货" if p["clearance"] else "",
     }
 
 

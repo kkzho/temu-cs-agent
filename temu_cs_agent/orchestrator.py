@@ -36,7 +36,7 @@ class CustomerServiceAgent:
         self.kb = KnowledgeBase()
         self.llm = llm or MockLLM()
         self.sessions: dict[str, SessionMemory] = {}
-        self.profiles = ProfileStore(tools.DB["users"])
+        self.profiles = ProfileStore()
         self.tracer = Tracer()
 
     # ------------------------------------------------------------------

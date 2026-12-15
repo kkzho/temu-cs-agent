@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import re
 
+from . import db
+
 ORDER_RE = re.compile(r"ORD-\d+")
 SKU_RE = re.compile(r"SKU-\d+")
 
@@ -52,19 +54,17 @@ class SessionMemory:
 
 
 class ProfileStore:
-    """长期记忆：用户画像（真实项目：KV/画像服务，敏感字段不入库）。"""
+    """长期记忆：用户画像，持久化在数据库 user_profiles 表。
 
-    def __init__(self, users: dict):
-        self._store = {
-            uid: {"tier": u.get("tier", "normal"),
-                  "language": u.get("language", "zh"),
-                  "past_escalations": 0}
-            for uid, u in users.items()
-        }
+    跨进程保留升级历史；生产环境替换为画像服务/KV，接口不变。
+    隐私红线：支付、地址等敏感字段永不写入长期记忆。
+    """
+
+    def __init__(self):
+        pass  # 无内存态，读写均走 db 层
 
     def load(self, user_id: str) -> dict:
-        return self._store.setdefault(
-            user_id, {"tier": "normal", "language": "zh", "past_escalations": 0})
+        return db.load_profile(user_id)
 
     def record_escalation(self, user_id: str) -> None:
-        self.load(user_id)["past_escalations"] += 1
+        db.incr_escalation(user_id)
