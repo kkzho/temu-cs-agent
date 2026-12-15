@@ -1,0 +1,66 @@
+{
+  "users": {
+    "U1001": {"name": "测试用户A", "language": "zh", "tier": "high_value", "registered_days": 400},
+    "U1002": {"name": "测试用户B", "language": "en", "tier": "normal", "registered_days": 30}
+  },
+  "orders": {
+    "ORD-8823": {
+      "user_id": "U1001", "sku": "SKU-2001", "title": "女士雪纺连衣裙A23",
+      "pay_amount": 25.9, "coupon_used": 5.0,
+      "status": "delivered", "received_days_ago": 3
+    },
+    "ORD-9001": {
+      "user_id": "U1001", "sku": "SKU-3002", "title": "透明手机壳",
+      "pay_amount": 6.9, "coupon_used": 0,
+      "status": "in_transit", "placed_days_ago": 4
+    },
+    "ORD-7710": {
+      "user_id": "U1002", "sku": "SKU-2001", "title": "女士雪纺连衣裙A23",
+      "pay_amount": 25.9, "coupon_used": 0,
+      "status": "delivered", "received_days_ago": 40
+    }
+  },
+  "products": {
+    "SKU-2001": {
+      "title": "女士雪纺连衣裙A23", "category": "apparel", "price": 25.9,
+      "attributes": {"材质": "100%聚酯纤维", "洗护": "冷水机洗，不可漂白", "尺码": "S-XXL"}
+    },
+    "SKU-3002": {
+      "title": "透明手机壳", "category": "3c_accessories", "price": 6.9, "clearance": true,
+      "attributes": {"材质": "TPU软壳"}
+    },
+    "SKU-4005": {
+      "title": "银针耳钉", "category": "jewelry_earrings", "price": 3.9,
+      "attributes": {"材质": "银针"}
+    }
+  },
+  "logistics": {
+    "ORD-9001": {
+      "carrier": "UBI", "eta_days": 2,
+      "events": [
+        {"days_ago": 4, "event": "已发货"},
+        {"days_ago": 2, "event": "离开洛杉矶分拨中心"},
+        {"days_ago": 1, "event": "到达目的城市"}
+      ]
+    },
+    "ORD-8823": {
+      "carrier": "UBI", "eta_days": 0,
+      "events": [
+        {"days_ago": 6, "event": "已发货"},
+        {"days_ago": 3, "event": "已投递至前台"}
+      ]
+    },
+    "ORD-7710": {
+      "carrier": "YunExpress", "eta_days": 0,
+      "events": [
+        {"days_ago": 45, "event": "已发货"},
+        {"days_ago": 40, "event": "已签收"}
+      ]
+    }
+  },
+  "category_policy_map": {
+    "apparel": ["POL-RETURN-01", "POL-RETURN-03", "POL-REFUND-01"],
+    "3c_accessories": ["POL-RETURN-01", "POL-RETURN-02", "POL-RETURN-03", "POL-REFUND-01"],
+    "jewelry_earrings": ["POL-RETURN-02", "POL-RETURN-03", "POL-REFUND-01"]
+  }
+}

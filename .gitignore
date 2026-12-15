@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# 运行产物（trace 日志由运行时生成，不入库）
+traces/*.jsonl
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
